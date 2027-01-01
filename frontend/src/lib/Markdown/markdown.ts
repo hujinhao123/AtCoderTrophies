@@ -5,11 +5,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import matter from 'gray-matter';
+import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 import rehypeDocument from 'rehype-document';
 import rehypeFormat from 'rehype-format';
 import rehypeHighlight from 'rehype-highlight';
 import rehypeRaw from 'rehype-raw';
 import rehypeSanitize from 'rehype-sanitize';
+import rehypeSlug from 'rehype-slug';
 import rehypeStringify from 'rehype-stringify';
 import rehypeVideo from 'rehype-video';
 import remarkParse from 'remark-parse';
@@ -39,6 +41,17 @@ export async function getMarkdownData(id: string): Promise<Markdown> {
     .use(rehypeFormat)
     .use(rehypeHighlight)
     .use(rehypeSanitize)
+    .use(rehypeSlug)
+    .use(rehypeAutolinkHeadings, {
+      behavior: 'prepend',
+      properties: { className: ['anchor'], ariaHidden: true, tabIndex: -1 },
+      content: {
+        type: 'element',
+        tagName: 'span',
+        properties: { className: ['octicon', 'octicon-link'] },
+        children: [],
+      },
+    })
     .use(rehypeVideo, { details: false })
     .use(rehypeStringify)
     .process(await read(fullPath));
